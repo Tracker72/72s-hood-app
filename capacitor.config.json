@@ -1,0 +1,15 @@
+{
+  "appId": "com.hood72.community",
+  "appName": "72's HOOD",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "backgroundColor": "#070b14",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}
