@@ -38,12 +38,36 @@ jobs:
             npx cap add android
           fi
 
-      - name: Apply 72's HOOD native service & custom icons
+      - name: Apply 72's HOOD native service, Agora Voice SDK & custom icons
         run: |
           cp -r native-android/app/src/main/* android/app/src/main/
           rm -rf android/app/src/main/res/mipmap-anydpi-v26
           rm -f android/app/src/main/res/drawable/ic_launcher_background.xml
           rm -f android/app/src/main/res/drawable-v24/ic_launcher_foreground.xml
+          python3 - << 'PY'
+          root_gradle = "android/build.gradle"
+          with open(root_gradle, "r", encoding="utf-8") as f:
+              rt = f.read()
+          if "download.agora.io/maven" not in rt:
+              rt = rt.replace(
+                  "mavenCentral()",
+                  "mavenCentral()\n        maven { url 'https://download.agora.io/maven/' }"
+              )
+          with open(root_gradle, "w", encoding="utf-8") as f:
+              f.write(rt)
+
+          app_gradle = "android/app/build.gradle"
+          with open(app_gradle, "r", encoding="utf-8") as f:
+              at = f.read()
+          if "io.agora.rtc:voice-sdk" not in at:
+              at = at.replace(
+                  "dependencies {",
+                  "dependencies {\n    implementation 'io.agora.rtc:voice-sdk:4.7.1'",
+                  1
+              )
+          with open(app_gradle, "w", encoding="utf-8") as f:
+              f.write(at)
+          PY
 
       - name: Sync Capacitor web assets
         run: npx cap sync android
